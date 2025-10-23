@@ -105,7 +105,7 @@ class SenderBuffer:
         self.events = 0
 
 
-class Sender(logging.Handler):
+class Sender():
     """
     Class that manages the connection to the data collector
 
@@ -518,21 +518,8 @@ class Sender(logging.Handler):
         Method for flush-send buffer, its zipped and sent now
         :return: None
         """
-        if self.buffer.text_buffer:
-            try:
-                compressor = zlib.compressobj(self.buffer.compression_level,
-                                              zlib.DEFLATED, 31)
-                record = compressor.compress(self.buffer.text_buffer) \
-                         + compressor.flush()
-                if self.send_raw(record, zip=True):
-                    return self.buffer.events
-                return 0
-            except Exception as error:
-                raise error
-            finally:
-                self.buffer.text_buffer = b''
-                self.buffer.events = 0
-        return 0
+        """TODO: Implement this function"""
+        pass
 
     @staticmethod
     def for_logging(config=None, con_type=None, tag=None, level=None):
@@ -572,21 +559,34 @@ class Sender(logging.Handler):
         :param logger: logger handler, default None
         :return: Sender object
         """
-        if con_type:
-            connection_type = con_type
-        elif "type" in config.keys():
-            connection_type = config['type']
-        else:
-            connection_type = "SSL"
+        """TODO: Implement this function"""
+        pass
 
-        address = config.get("address", None)
+    def emit(self, record):
+        """
+        If used as an handler it will redirect the logs to the send function.
 
-        if not address:
-            raise DevoSenderException("No address")
+        In order to be a proper logger handler it required to override the
+        emit function.
+        :param record -> String that contains the message to be send and it's
+        characteristics such as severity etc.
+        :return: raw message header
 
-        if not isinstance(address, tuple):
-            address = (address, int(config.get("port", 443)))
-
+        See Also:
+            send
+        """
+        try:
+            msg = self.format(record)
+            msg += '\000'
+            try:
+                severity = priority_map.get(record.levelname, record.levelno)
+            except AttributeError:
+                severity = priority_map.get("INFO")
+            self.send(tag=self.logging.get("tag", "test.keep.free"), msg=msg,
+                      facility=self.logging.get("level", FACILITY_USER),
+                      severity=severity)
+        except Exception:
+            self.handleError(record)
         if connection_type == "SSL":
             return SenderConfigSSL(address=address,
                                    key=config.get("key", None),
