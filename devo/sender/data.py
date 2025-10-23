@@ -572,33 +572,39 @@ class Sender(logging.Handler):
         :param logger: logger handler, default None
         :return: Sender object
         """
-        if con_type:
-            connection_type = con_type
-        elif "type" in config.keys():
-            connection_type = config['type']
-        else:
-            connection_type = "SSL"
-
-        address = config.get("address", None)
-
-        if not address:
-            raise DevoSenderException("No address")
-
-        if not isinstance(address, tuple):
-            address = (address, int(config.get("port", 443)))
-
-        if connection_type == "SSL":
-            return SenderConfigSSL(address=address,
-                                   key=config.get("key", None),
-                                   cert=config.get("cert", None),
-                                   chain=config.get("chain", None),
-                                   pkcs=config.get("pkcs", None),
-                                   sec_level=config.get("sec_level", None),
-                                   verify_mode=config.get("verify_mode", None),
-                                   check_hostname=config.get("check_hostname",
-                                                             True))
-
-        return SenderConfigTCP(address=address)
+        if config is None:
+            raise DevoSenderException("Config cannot be None")
+    
+        # Get connection type from config if not provided
+        if con_type is None:
+            con_type = config.get("type", "SSL")
+    
+        # Extract address information
+        address = None
+        if "address" in config:
+            address = config["address"]
+        elif "url" in config and "port" in config:
+            address = (config["url"], int(config["port"]))
+        elif "host" in config and "port" in config:
+            address = (config["host"], int(config["port"]))
+    
+        if address is None:
+            raise DevoSenderException("Address information not found in config")
+    
+        # Create appropriate config object based on connection type
+        if con_type.upper() == "TCP":
+            return SenderConfigTCP(address=address)
+        else:  # Default to SSL
+            return SenderConfigSSL(
+                address=address,
+                key=config.get("key"),
+                cert=config.get("cert"),
+                chain=config.get("chain"),
+                pkcs=config.get("pkcs"),
+                sec_level=config.get("sec_level"),
+                check_hostname=config.get("check_hostname", True),
+                verify_mode=config.get("verify_mode")
+            )
 
     def emit(self, record):
         """
