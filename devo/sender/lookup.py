@@ -377,28 +377,15 @@ class Lookup:
 
     # TODO: Deprecated
     @staticmethod
-    def list_to_fields(fields=None, key="key"):
+    def list_to_fields(fields=None, key='key'):
         """
         Transform list item to the object we need send to Devo for each row
         :param list fields: list of field names
         :param str key: key name, optional
         :result str
         """
-        key = Lookup.clean_field(key)
-        # First the key
-        out = '%s' % key
-
-        if fields is None:
-            return out
-
-        # The rest of the fields
-        for item in fields:
-            item = Lookup.clean_field(item)
-            # If file is the key don't add
-            if item == key:
-                continue
-            out += ',%s' % item
-        return out
+        """TODO: Implement this function"""
+        pass
 
     @staticmethod
     def clean_field(field=None):
@@ -417,12 +404,12 @@ class Lookup:
         return '"%s"' % field
 
     @staticmethod
-    def is_number(text=""):
+    def is_number(text=''):
         """
         Check if text is number: int or float
 
         :param str text: text for evaluate if is a number
         :return bool: Result of regex
         """
-        pattern = re.compile(r'^-?\d+((\.\d+)*)$')
-        return pattern.match(text)
+        """TODO: Implement this function"""
+        pass

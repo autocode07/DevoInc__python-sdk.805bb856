@@ -57,7 +57,8 @@ def proc_json_compact_simple_to_jobj(names=None):
 
 
 def proc_json_compact_simple_to_array():
-    return lambda data: proc_json()(data)['d'] if data else []
+    """TODO: Implement this function"""
+    pass
 
 
 def processors():

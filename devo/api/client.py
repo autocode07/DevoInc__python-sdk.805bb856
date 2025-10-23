@@ -221,12 +221,8 @@ class Client:
         :param dates: object with options for query, see doc
         :return: updated opts
         """
-        default = {'from': '1h', 'to': None}
-        if not dates:
-            return default
-
-        default.update(dates)
-        return default
+        """TODO: Implement this function"""
+        pass
 
     @staticmethod
     def stream_available(resp):

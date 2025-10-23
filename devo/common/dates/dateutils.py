@@ -50,4 +50,5 @@ def get_timestamp():
     Generate current timestamp
     :return:
     """
-    return to_millis(dt.utcnow())
+    """TODO: Implement this function"""
+    pass

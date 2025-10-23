@@ -9,7 +9,7 @@ class ConfigurationException(Exception):
     """ Default Configuration Exception """
 
 
-class Configuration(dict):
+class Configuration():
     """
     Main class for load config files, and extract config objects
     """
@@ -49,17 +49,8 @@ class Configuration(dict):
         :param section: Section of the file if it have one
         :return: Returns a reference to the instance object
         """
-        try:
-            import yaml
-        except ImportError as import_error:
-            print(str(import_error), "- Use 'pip install pyyaml' or "
-                                     "install this "
-                                     "package with [click] option")
-            sys.exit(1)
-        with open(path, 'r') as stream:
-            cfg = yaml.load(stream, Loader=yaml.Loader)
-
-        return self.__load_cfg(cfg, section)
+        """TODO: Implement this function"""
+        pass
 
     def load_config(self, path, section=None):
         """Load Configuration
