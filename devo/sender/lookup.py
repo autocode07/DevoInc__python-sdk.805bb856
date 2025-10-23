@@ -257,22 +257,6 @@ class Lookup:
         if event == self.EVENT_START:
             time.sleep(self.delay)
 
-    def send_data(self, row='', delete=False):
-        """
-        Send data to table of lookup data
-
-        >>>row = Lookup.list_to_fields(fields, "23")
-        >>>obj.send_data(row)
-        :param row: row t   o send
-        :param delete: True or False. Its true, delete row with same key
-        :return:
-        """
-        line = "%s_%s|%s" % (self.lookup_id, self.name, row)
-        self.con.tag = "%s.%s" % (self.DATA_TABLE, self.name)
-        if delete:
-            self.con.tag += '.DELETE'
-        return self.con.send(tag=self.con.tag, msg=line)
-
     def send_full(self, historic_tag=None, row=None):
         """
         Send the full log in plain format for maintenance
@@ -377,28 +361,15 @@ class Lookup:
 
     # TODO: Deprecated
     @staticmethod
-    def list_to_fields(fields=None, key="key"):
+    def list_to_fields(fields=None, key='key'):
         """
         Transform list item to the object we need send to Devo for each row
         :param list fields: list of field names
         :param str key: key name, optional
         :result str
         """
-        key = Lookup.clean_field(key)
-        # First the key
-        out = '%s' % key
-
-        if fields is None:
-            return out
-
-        # The rest of the fields
-        for item in fields:
-            item = Lookup.clean_field(item)
-            # If file is the key don't add
-            if item == key:
-                continue
-            out += ',%s' % item
-        return out
+        """TODO: Implement this function"""
+        pass
 
     @staticmethod
     def clean_field(field=None):
@@ -413,6 +384,19 @@ class Lookup:
         field = field.strip()
         if Lookup.is_number(field):
             return field
+
+        return '"%s"' % field
+
+    @staticmethod
+    def is_number(text=''):
+        """
+        Check if text is number: int or float
+
+        :param str text: text for evaluate if is a number
+        :return bool: Result of regex
+        """
+        """TODO: Implement this function"""
+        pass
 
         return '"%s"' % field
 
