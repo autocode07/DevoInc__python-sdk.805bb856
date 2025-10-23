@@ -116,44 +116,6 @@ class Sender(logging.Handler):
     :param debug: For more info in console/logger output
     :param logger: logger. Default sys.console
     """
-    def __init__(self, config=None, con_type=None,
-                 timeout=30, debug=False, logger=None):
-        if config is None:
-            raise DevoSenderException("Problems with args passed to Sender")
-
-        self.timestart = time.time()
-        if isinstance(config, (dict, Configuration)):
-            timeout = config.get("timeout", timeout)
-            debug = config.get("debug", debug)
-            config = self._from_dict(config=config, con_type=con_type)
-
-        logging.Handler.__init__(self)
-        self.logger = logger if logger else \
-            get_log(handler=get_stream_handler(
-                msg_format='%(asctime)s|%(levelname)s|Devo-Sender|%(message)s'))
-
-        self._sender_config = config
-
-        if self._sender_config.sec_level is not None:
-            self.logger.warning("Openssl's default security "
-                                "level has been overwritten to "
-                                "{}.".format(self.
-                                             _sender_config.
-                                             sec_level))
-
-        self.socket = None
-        self.reconnection = 0
-        self.debug = debug
-        self.socket_timeout = timeout
-        self.socket_max_connection = 3600 * 1000
-        self.buffer = SenderBuffer()
-        self.logging = {}
-
-        if isinstance(config, SenderConfigSSL):
-            self.__connect_ssl()
-
-        if isinstance(config, SenderConfigTCP):
-            self.__connect_tcp_socket()
 
     def __connect(self):
         if isinstance(self._sender_config, SenderConfigSSL):
@@ -278,16 +240,6 @@ class Sender(logging.Handler):
         :return
         """
         self._sender_config.verify_mode = verify_mode
-
-    # TODO: Deprecated
-    def set_check_hostname(self, check_hostname=True):
-        """
-        Set check_hostname of SSL Context:
-
-        :param check_hostname: check_hostname value. Default True
-        :return
-        """
-        self._sender_config.check_hostname = check_hostname
 
     def buffer_size(self, size=19500):
         """
@@ -485,54 +437,13 @@ class Sender(logging.Handler):
         msg = COMPOSE % (self.compose_mem(tag, **kwargs), msg)
         return self.send_raw(msg, multiline=kwargs.get('multiline', False))
 
-    def send_bytes(self, tag, msg, **kwargs):
-        """
-        Send function when bytes, sure py3x. Can be zipped
-        """
-        msg = COMPOSE_BYTES % (self.compose_mem(tag, bytes=True, **kwargs), msg)
-        if kwargs.get('zip', False):
-            return self.fill_buffer(msg)
-
-        if msg[-1:] != b"\n":
-            msg += b"\n"
-
-        return self.send_raw(msg, multiline=kwargs.get('multiline', False))
-
-    def fill_buffer(self, msg):
-        """
-        Internal method for fill buffer for be zipped and sent
-        :param msg: bytes
-        :return: None
-        """
-        if msg[-1:] != b"\n":
-            msg += b"\n"
-
-        self.buffer.text_buffer += msg
-        self.buffer.events += 1
-        if len(self.buffer.text_buffer) > self.buffer.length:
-            return self.flush_buffer()
-        return 0
-
     def flush_buffer(self):
         """
         Method for flush-send buffer, its zipped and sent now
         :return: None
         """
-        if self.buffer.text_buffer:
-            try:
-                compressor = zlib.compressobj(self.buffer.compression_level,
-                                              zlib.DEFLATED, 31)
-                record = compressor.compress(self.buffer.text_buffer) \
-                         + compressor.flush()
-                if self.send_raw(record, zip=True):
-                    return self.buffer.events
-                return 0
-            except Exception as error:
-                raise error
-            finally:
-                self.buffer.text_buffer = b''
-                self.buffer.events = 0
-        return 0
+        """TODO: Implement this function"""
+        pass
 
     @staticmethod
     def for_logging(config=None, con_type=None, tag=None, level=None):
@@ -572,21 +483,34 @@ class Sender(logging.Handler):
         :param logger: logger handler, default None
         :return: Sender object
         """
-        if con_type:
-            connection_type = con_type
-        elif "type" in config.keys():
-            connection_type = config['type']
-        else:
-            connection_type = "SSL"
+        """TODO: Implement this function"""
+        pass
 
-        address = config.get("address", None)
+    def emit(self, record):
+        """
+        If used as an handler it will redirect the logs to the send function.
 
-        if not address:
-            raise DevoSenderException("No address")
+        In order to be a proper logger handler it required to override the
+        emit function.
+        :param record -> String that contains the message to be send and it's
+        characteristics such as severity etc.
+        :return: raw message header
 
-        if not isinstance(address, tuple):
-            address = (address, int(config.get("port", 443)))
-
+        See Also:
+            send
+        """
+        try:
+            msg = self.format(record)
+            msg += '\000'
+            try:
+                severity = priority_map.get(record.levelname, record.levelno)
+            except AttributeError:
+                severity = priority_map.get("INFO")
+            self.send(tag=self.logging.get("tag", "test.keep.free"), msg=msg,
+                      facility=self.logging.get("level", FACILITY_USER),
+                      severity=severity)
+        except Exception:
+            self.handleError(record)
         if connection_type == "SSL":
             return SenderConfigSSL(address=address,
                                    key=config.get("key", None),
