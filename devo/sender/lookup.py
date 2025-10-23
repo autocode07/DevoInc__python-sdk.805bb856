@@ -417,12 +417,18 @@ class Lookup:
         return '"%s"' % field
 
     @staticmethod
-    def is_number(text=""):
+    def is_number(text=''):
         """
         Check if text is number: int or float
 
         :param str text: text for evaluate if is a number
         :return bool: Result of regex
         """
-        pattern = re.compile(r'^-?\d+((\.\d+)*)$')
-        return pattern.match(text)
+        if not isinstance(text, (str, bytes)):
+            return False
+    
+        # Regular expression pattern for numbers (int or float)
+        # Matches: optional sign, digits, optional decimal point with digits, optional scientific notation
+        number_pattern = r'^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$'
+    
+        return bool(re.match(number_pattern, text))
